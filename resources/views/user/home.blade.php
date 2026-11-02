@@ -388,7 +388,7 @@
 
     <div class="row">
       @forelse ($portofolioTerbaru as $item)
-        @include('user.partials.kartu-acara', ['item' => $item])
+        @include('user.kartu-acara', ['item' => $item])
       @empty
         <p class="text-center mb-0">Belum ada data acara.</p>
       @endforelse
