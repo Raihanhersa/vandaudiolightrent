@@ -379,6 +379,21 @@
 			</div>
 		</div>
 		<!-- End Blog Section -->
+        <div class="untree_co-section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <h2 class="section-title mb-0">Acara yang pernah kami tangani</h2>
+      <a href="{{ route('acara') }}" class="btn btn-secondary">Lihat semua</a>
+    </div>
+
+    <div class="row">
+      @forelse ($portofolioTerbaru as $item)
+        @include('user.partials.kartu-acara', ['item' => $item])
+      @empty
+        <p class="text-center mb-0">Belum ada data acara.</p>
+      @endforelse
+    </div>
+  </div>
+</div>
 
 @endsection
-		

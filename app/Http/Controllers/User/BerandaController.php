@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\Portofolio;
 
 class BerandaController extends Controller
 {
@@ -12,7 +13,12 @@ class BerandaController extends Controller
      */
     public function index()
     {
-        return view('user.home');
+        $data['portofolioTerbaru'] = Portofolio::with(['jenisAcara', 'layanan'])
+            ->orderBy('tanggal_acara', 'desc')
+            ->take(3)
+            ->get();
+
+        return view('user.home', $data);
     }
 
     /**

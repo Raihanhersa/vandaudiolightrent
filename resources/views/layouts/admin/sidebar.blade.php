@@ -52,6 +52,12 @@
         </a>
     </li>
 
+    <li class="menu-item {{ request()->routeIs('admin.portofolio.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.portofolio.index') }}" class="menu-link">
+            <i class="menu-icon tf-icons bx bx-image"></i>
+            <div class="text-truncate">Portofolio acara</div>
+        </a>
+    </li>
   </ul>
 </aside>
 <!-- / Menu -->
