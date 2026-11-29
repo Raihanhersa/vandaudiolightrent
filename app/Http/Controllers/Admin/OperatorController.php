@@ -14,6 +14,7 @@ class OperatorController extends Controller
   public function index(Request $request)
 {
     $data['dataOperator'] = Operator::filter($request)
+        ->search($request)
         ->orderBy('operator_id', 'desc')
         ->paginate(10)
         ->withQueryString();

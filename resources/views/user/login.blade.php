@@ -33,6 +33,10 @@
                  autocomplete="current-password">
         </div>
 
+        <div class="text-end mb-3">
+        <a href="{{ route('lupa-password') }}">Lupa password?</a>
+        </div>
+
         <div class="form-check mb-4">
           <input class="form-check-input" type="checkbox" name="remember" id="remember">
           <label class="form-check-label" for="remember">Ingat saya</label>

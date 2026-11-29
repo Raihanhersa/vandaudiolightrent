@@ -22,4 +22,18 @@ class Operator extends Model
 
     return $query;
 }
+public function scopeSearch($query, $request)
+{
+    if ($request->filled('cari')) {
+        $kata = $request->input('cari');
+
+        $query->where(function ($q) use ($kata) {
+            $q->where('nama_operator', 'like', "%{$kata}%")
+              ->orWhere('email', 'like', "%{$kata}%")
+              ->orWhere('no_telepon', 'like', "%{$kata}%");
+        });
+    }
+
+    return $query;
+}
 }

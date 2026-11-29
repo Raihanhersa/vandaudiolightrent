@@ -10,10 +10,16 @@
     </a>
   </div>
 
-  {{-- FILTER --}}
+  {{-- PENCARIAN DAN FILTER --}}
   <div class="card-body pb-0">
     <form action="{{ route('admin.operator.index') }}" method="GET" class="row g-2 align-items-end">
       <div class="col-md-4">
+        <label class="form-label" for="cari">Cari</label>
+        <input type="text" name="cari" id="cari" value="{{ request('cari') }}"
+               class="form-control" placeholder="Nama, email, atau telepon...">
+      </div>
+
+      <div class="col-md-3">
         <label class="form-label" for="spesialisasi">Spesialisasi</label>
         <select name="spesialisasi" id="spesialisasi" class="form-select">
           <option value="">Semua</option>
@@ -23,7 +29,7 @@
         </select>
       </div>
 
-      <div class="col-md-3">
+      <div class="col-md-2">
         <label class="form-label" for="status">Status</label>
         <select name="status" id="status" class="form-select">
           <option value="">Semua</option>
@@ -32,13 +38,19 @@
         </select>
       </div>
 
-      <div class="col-md-5">
+      <div class="col-md-3">
         <button type="submit" class="btn btn-outline-primary">
-          <i class="icon-base bx bx-filter-alt me-1"></i> Filter
+          <i class="icon-base bx bx-search me-1"></i> Cari
         </button>
         <a href="{{ route('admin.operator.index') }}" class="btn btn-outline-secondary">Reset</a>
       </div>
     </form>
+
+    @if (request()->filled('cari'))
+      <p class="mt-3 mb-0 text-body-secondary">
+        Hasil pencarian untuk "<strong>{{ request('cari') }}</strong>"
+      </p>
+    @endif
   </div>
 
   <div class="table-responsive text-nowrap mt-3">

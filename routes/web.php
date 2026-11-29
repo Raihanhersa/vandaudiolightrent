@@ -36,4 +36,7 @@ Route::middleware(['auth', CheckRole::class . ':admin'])->group(function () {
         Route::resource('portofolio', PortofolioController::class)->except('show');
     });
 
+Route::get('/lupa-password', [AuthController::class, 'lupaPassword'])->name('lupa-password');
+Route::post('/lupa-password', [AuthController::class, 'lupaPasswordProses'])->name('lupa-password.proses');
+
 });

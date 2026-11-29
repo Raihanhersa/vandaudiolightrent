@@ -39,7 +39,10 @@
                         </li>
                     @endif
                     <li class="nav-item">
-                        <span class="nav-link" style="opacity:1">Halo, {{ Auth::user()->name }}</span>
+                        <span class="nav-link" style="opacity:1">
+                            Halo, {{ Auth::user()->name }}
+                            <span class="badge bg-warning text-dark">{{ ucfirst(Auth::user()->role) }}</span>
+                        </span>
                     </li>
                     <li class="nav-item ms-md-2">
                         <form method="POST" action="{{ route('logout') }}">
