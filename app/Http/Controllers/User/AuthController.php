@@ -4,36 +4,63 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
     public function index()
-    {
-        return view('user.login');
+{
+    if (Auth::check()) {
+        return Auth::user()->role === 'admin'
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('beranda');
     }
 
-    public function register()
-    {
-        return view('user.register');
+    return view('user.login');
+}
+
+public function register()
+{
+    if (Auth::check()) {
+        return redirect()->route('beranda');
     }
 
-    public function login(Request $request)
-    {
-        $request->validate([
-            'username' => 'required',
-            'password' => 'required',
-        ], [
-            'username.required' => 'Username wajib diisi.',
-            'password.required' => 'Password wajib diisi.',
-        ]);
+    return view('user.register');
+}
 
-        if ($request->username === $request->password) {
-            return redirect()->route('admin.dashboard');
+   public function login(Request $request)
+{
+    $credentials = $request->validate([
+        'email'    => 'required|email',
+        'password' => 'required',
+    ], [
+        'email.required'    => 'Email wajib diisi.',
+        'email.email'       => 'Format email tidak valid.',
+        'password.required' => 'Password wajib diisi.',
+    ]);
+
+    if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        $request->session()->regenerate();
+
+        $pesan = 'Login berhasil! Selamat datang, ' . Auth::user()->name . '.';
+
+        if (Auth::user()->role === 'admin') {
+            return redirect()->intended(route('admin.dashboard'))->with('success', $pesan);
         }
 
-        return redirect()->route('login')
-            ->with('error', 'Username atau password salah!')
-            ->withInput($request->only('username'));
+        return redirect()->intended(route('beranda'))->with('success', $pesan);
     }
-    
+
+    return back()
+        ->withErrors(['email' => 'Email atau password salah'])
+        ->onlyInput('email');
+}
+public function logout(Request $request)
+{
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->route('login')->with('success', 'Anda telah logout.');
+}
 }

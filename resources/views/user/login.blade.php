@@ -7,9 +7,13 @@
     <div class="col-md-5 mx-auto border rounded p-4 bg-white">
       <h2 class="h3 mb-4 text-black text-center">Login</h2>
 
-      @if (session('error'))
-        <div class="alert alert-danger" role="alert">
-          {{ session('error') }}
+      @if ($errors->any())
+        <div class="alert alert-danger">
+          <ul class="mb-0">
+            @foreach ($errors->all() as $error)
+              <li>{{ $error }}</li>
+            @endforeach
+          </ul>
         </div>
       @endif
 
@@ -17,22 +21,21 @@
         @csrf
 
         <div class="form-group mb-3">
-          <label class="text-black" for="username">Username</label>
-          <input type="text" id="username" name="username"
-                 class="form-control @error('username') is-invalid @enderror"
-                 value="{{ old('username') }}">
-          @error('username')
-            <div class="invalid-feedback">{{ $message }}</div>
-          @enderror
+          <label class="text-black" for="email">Email</label>
+          <input type="email" id="email" name="email" class="form-control"
+                 value="{{ old('email') }}" placeholder="nama@email.com"
+                 autocomplete="email" autofocus>
         </div>
 
-        <div class="form-group mb-4">
+        <div class="form-group mb-3">
           <label class="text-black" for="password">Password</label>
-          <input type="password" id="password" name="password"
-                 class="form-control @error('password') is-invalid @enderror">
-          @error('password')
-            <div class="invalid-feedback">{{ $message }}</div>
-          @enderror
+          <input type="password" id="password" name="password" class="form-control"
+                 autocomplete="current-password">
+        </div>
+
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" name="remember" id="remember">
+          <label class="form-check-label" for="remember">Ingat saya</label>
         </div>
 
         <button type="submit" class="btn btn-primary w-100">Login</button>

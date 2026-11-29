@@ -29,7 +29,22 @@
 		<!-- Start Header/Navigation -->
 		@include('layouts.user.header')
 		<!-- End Header/Navigation -->
-
+        @if (session('success') || session('error'))
+  <div class="container mt-3">
+    @if (session('success'))
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    @endif
+    @if (session('error'))
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    @endif
+  </div>
+@endif
 		<!-- Start Hero Section -->
 		@yield('content')
 		<!-- End Hero Section -->
@@ -394,7 +409,7 @@
         {{-- start js --}}
          @include('layouts.user.js')
         {{-- end js --}}
-		
+
 	</body>
 
 </html>

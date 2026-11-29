@@ -28,5 +28,19 @@ Route::post('/auth', [AuthController::class, 'login'])->name('login.proses');
 Route::get('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/register', [AuthController::class, 'registerProses'])->name('register.proses');
 Route::get('/acara', [AcaraController::class, 'index'])->name('acara');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::resource('layanan', LayananController::class)->except('show');
+        Route::resource('operator', OperatorController::class)->except('show');
+        Route::resource('rekening', RekeningController::class)->except('show');
+        Route::resource('jenis-acara', JenisAcaraController::class)->except('show');
+        Route::resource('portofolio', PortofolioController::class)->except('show');
+    });
+
+});
 
