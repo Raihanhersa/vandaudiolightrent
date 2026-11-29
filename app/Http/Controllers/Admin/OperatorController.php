@@ -11,9 +11,13 @@ class OperatorController extends Controller
     /**
      * Display a listing of the resource.
      */
-   public function index()
+  public function index(Request $request)
 {
-    $data['dataOperator'] = Operator::all();
+    $data['dataOperator'] = Operator::filter($request)
+        ->orderBy('operator_id', 'desc')
+        ->paginate(10)
+        ->withQueryString();
+
     return view('admin.operator.index', $data);
 }
 

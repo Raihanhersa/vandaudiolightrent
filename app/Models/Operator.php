@@ -12,4 +12,14 @@ class Operator extends Model
         'nama_operator', 'email', 'no_telepon',
         'spesialisasi', 'tanggal_bergabung', 'status',
     ];
+    public function scopeFilter($query, $request)
+{
+    foreach (['spesialisasi', 'status'] as $kolom) {
+        if ($request->filled($kolom)) {
+            $query->where($kolom, $request->input($kolom));
+        }
+    }
+
+    return $query;
+}
 }

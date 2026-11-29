@@ -10,7 +10,38 @@
     </a>
   </div>
 
-  <div class="table-responsive text-nowrap">
+  {{-- FILTER --}}
+  <div class="card-body pb-0">
+    <form action="{{ route('admin.operator.index') }}" method="GET" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label" for="spesialisasi">Spesialisasi</label>
+        <select name="spesialisasi" id="spesialisasi" class="form-select">
+          <option value="">Semua</option>
+          @foreach (['Sound System', 'Videotron', 'Lighting', 'Semua'] as $s)
+            <option value="{{ $s }}" {{ request('spesialisasi') == $s ? 'selected' : '' }}>{{ $s }}</option>
+          @endforeach
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label" for="status">Status</label>
+        <select name="status" id="status" class="form-select">
+          <option value="">Semua</option>
+          <option value="aktif" {{ request('status') == 'aktif' ? 'selected' : '' }}>Aktif</option>
+          <option value="nonaktif" {{ request('status') == 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+        </select>
+      </div>
+
+      <div class="col-md-5">
+        <button type="submit" class="btn btn-outline-primary">
+          <i class="icon-base bx bx-filter-alt me-1"></i> Filter
+        </button>
+        <a href="{{ route('admin.operator.index') }}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-responsive text-nowrap mt-3">
     <table class="table">
       <thead>
         <tr>
@@ -27,7 +58,7 @@
       <tbody class="table-border-bottom-0">
         @forelse ($dataOperator as $item)
           <tr>
-            <td>{{ $loop->iteration }}</td>
+            <td>{{ ($dataOperator->currentPage() - 1) * $dataOperator->perPage() + $loop->iteration }}</td>
             <td>{{ $item->nama_operator }}</td>
             <td>{{ $item->email }}</td>
             <td>{{ $item->no_telepon }}</td>
@@ -57,11 +88,22 @@
           </tr>
         @empty
           <tr>
-            <td colspan="8" class="text-center text-body-secondary py-4">Belum ada data operator.</td>
+            <td colspan="8" class="text-center text-body-secondary py-4">Tidak ada data operator yang sesuai.</td>
           </tr>
         @endforelse
       </tbody>
     </table>
+  </div>
+
+  <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <small class="text-body-secondary">
+      @if ($dataOperator->total() > 0)
+        Menampilkan {{ $dataOperator->firstItem() }} sampai {{ $dataOperator->lastItem() }}
+        dari {{ $dataOperator->total() }} data
+      @endif
+    </small>
+
+    {{ $dataOperator->onEachSide(1)->links('pagination::bootstrap-5') }}
   </div>
 </div>
 @endsection
