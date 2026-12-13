@@ -27,14 +27,14 @@
                  autocomplete="email" autofocus>
         </div>
 
-        <div class="form-group mb-3">
+        <div class="form-group mb-2">
           <label class="text-black" for="password">Password</label>
           <input type="password" id="password" name="password" class="form-control"
                  autocomplete="current-password">
         </div>
 
         <div class="text-end mb-3">
-        <a href="{{ route('lupa-password') }}">Lupa password?</a>
+          <a href="{{ route('lupa-password') }}">Lupa password?</a>
         </div>
 
         <div class="form-check mb-4">
@@ -43,6 +43,12 @@
         </div>
 
         <button type="submit" class="btn btn-primary w-100">Login</button>
+
+        <div class="text-center my-3 text-muted">atau</div>
+
+        <a href="{{ route('redirect.google') }}" class="btn btn-secondary w-100">
+          Login with Google
+        </a>
       </form>
 
       <p class="text-center mt-3 mb-0">Belum punya akun?

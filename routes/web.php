@@ -20,8 +20,16 @@ Route::get('/acara', [AcaraController::class, 'index'])->name('acara');
 Route::get('/auth', [AuthController::class, 'index'])->name('login');
 Route::post('/auth', [AuthController::class, 'login'])->name('login.proses');
 Route::get('/register', [AuthController::class, 'register'])->name('register');
-Route::post('/register', [AuthController::class, 'registerProses'])->name('register.proses'); // aman walau method-nya belum dibuat
+Route::post('/register', [AuthController::class, 'registerProses'])->name('register.proses');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// ---------- Lupa password ----------
+Route::get('/lupa-password', [AuthController::class, 'lupaPassword'])->name('lupa-password');
+Route::post('/lupa-password', [AuthController::class, 'lupaPasswordProses'])->name('lupa-password.proses');
+
+// ---------- Login dengan Google ----------
+Route::get('/auth/redirect-google', [AuthController::class, 'redirectToGoogle'])->name('redirect.google');
+Route::get('/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
 
 // ---------- Admin: wajib login dan role admin ----------
 Route::middleware(['auth', CheckRole::class . ':admin'])->group(function () {
@@ -35,8 +43,5 @@ Route::middleware(['auth', CheckRole::class . ':admin'])->group(function () {
         Route::resource('jenis-acara', JenisAcaraController::class)->except('show');
         Route::resource('portofolio', PortofolioController::class)->except('show');
     });
-
-Route::get('/lupa-password', [AuthController::class, 'lupaPassword'])->name('lupa-password');
-Route::post('/lupa-password', [AuthController::class, 'lupaPasswordProses'])->name('lupa-password.proses');
 
 });

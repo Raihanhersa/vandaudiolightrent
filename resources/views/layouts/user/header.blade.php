@@ -38,7 +38,7 @@
                             <a class="nav-link" href="{{ route('admin.dashboard') }}">Panel Admin</a>
                         </li>
                     @endif
-                    <li class="nav-item">
+                    <li class="nav-item">                                               
                         <span class="nav-link" style="opacity:1">
                             Halo, {{ Auth::user()->name }}
                             <span class="badge bg-warning text-dark">{{ ucfirst(Auth::user()->role) }}</span>
