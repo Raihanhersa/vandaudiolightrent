@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Operator;
+use App\Notifications\OperatorTerdaftar;
+use Illuminate\Support\Facades\Notification;
 
 class OperatorController extends Controller
 {
@@ -38,19 +40,29 @@ public function store(Request $request)
         'status'            => 'required|in:aktif,nonaktif',
     ], $this->pesan());
 
-    $data['nama_operator']     = $request->nama_operator;
-    $data['email']             = $request->email;
-    $data['no_telepon']        = $request->no_telepon;
-    $data['spesialisasi']      = $request->spesialisasi;
-    $data['tanggal_bergabung'] = $request->tanggal_bergabung;
-    $data['status']            = $request->status;
+    $operator = Operator::create([
+        'nama_operator'     => $request->nama_operator,
+        'email'             => $request->email,
+        'no_telepon'        => $request->no_telepon,
+        'spesialisasi'      => $request->spesialisasi,
+        'tanggal_bergabung' => $request->tanggal_bergabung,
+        'status'            => $request->status,
+    ]);
 
-    Operator::create($data);
+    $pesan = 'Penambahan Data Berhasil!';
 
-    return redirect()->route('admin.operator.index')
-        ->with('success', 'Penambahan Data Berhasil!');
+    // EMAIL 2 (kondisi custom): operator baru ditambahkan admin -> email ke operator
+    try {
+        Notification::route('mail', $operator->email)
+            ->notify(new OperatorTerdaftar($operator));
+        $pesan .= ' Email pemberitahuan sudah dikirim ke operator.';
+    } catch (\Throwable $e) {
+        report($e);
+        $pesan .= ' (Email ke operator gagal dikirim.)';
+    }
+
+    return redirect()->route('admin.operator.index')->with('success', $pesan);
 }
-
 public function edit(string $id)
 {
     $data['dataOperator'] = Operator::findOrFail($id);

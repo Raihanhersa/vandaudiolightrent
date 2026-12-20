@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+// use App\Notifications\ResetPasswordNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -15,6 +16,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'profile_picture',
     ];
 
     protected $hidden = [
@@ -28,4 +30,17 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
         ];
     }
+
+    // Alamat foto profil; kalau belum upload, pakai avatar bawaan template
+    public function getFotoUrlAttribute(): string
+    {
+        return $this->profile_picture
+            ? asset('storage/' . $this->profile_picture)
+            : asset('assets-admin/img/avatars/1.png');
+    }
+
+    // public function sendPasswordResetNotification($token): void
+    // {
+    //     $this->notify(new ResetPasswordNotification($token));
+    // }
 }

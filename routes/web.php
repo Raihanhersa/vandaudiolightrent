@@ -9,12 +9,14 @@ use App\Http\Controllers\Admin\RekeningController;
 use App\Http\Controllers\User\AcaraController;
 use App\Http\Controllers\User\AuthController;
 use App\Http\Controllers\User\BerandaController;
+use App\Http\Controllers\User\ProfilController;
 use App\Http\Middleware\CheckRole;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Halaman user (guest) ----------
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 Route::get('/acara', [AcaraController::class, 'index'])->name('acara');
+Route::get('/acara/{id}', [AcaraController::class, 'show'])->name('acara.show');
 
 // ---------- Login, register, logout ----------
 Route::get('/auth', [AuthController::class, 'index'])->name('login');
@@ -23,13 +25,22 @@ Route::get('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/register', [AuthController::class, 'registerProses'])->name('register.proses');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// ---------- Lupa password ----------
+// ---------- Lupa password dan reset password ----------
 Route::get('/lupa-password', [AuthController::class, 'lupaPassword'])->name('lupa-password');
 Route::post('/lupa-password', [AuthController::class, 'lupaPasswordProses'])->name('lupa-password.proses');
+Route::get('/reset-password/{token}', [AuthController::class, 'resetPassword'])->name('password.reset');
+Route::post('/reset-password', [AuthController::class, 'resetPasswordProses'])->name('password.update');
 
 // ---------- Login dengan Google ----------
 Route::get('/auth/redirect-google', [AuthController::class, 'redirectToGoogle'])->name('redirect.google');
 Route::get('/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
+
+// ---------- Profil (single upload): admin dan pelanggan ----------
+Route::middleware('auth')->group(function () {
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    Route::delete('/profil/foto', [ProfilController::class, 'destroy'])->name('profil.destroy');
+});
 
 // ---------- Admin: wajib login dan role admin ----------
 Route::middleware(['auth', CheckRole::class . ':admin'])->group(function () {

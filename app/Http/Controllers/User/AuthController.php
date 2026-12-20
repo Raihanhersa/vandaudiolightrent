@@ -136,9 +136,12 @@ class AuthController extends Controller
 
     // ---------- LOGIN DENGAN GOOGLE ----------
     public function redirectToGoogle()
-    {
-        return Socialite::driver('google')->stateless()->redirect();
-    }
+{
+    return Socialite::driver('google')
+        ->with(['prompt' => 'select_account'])
+        ->stateless()
+        ->redirect();
+}
 
     public function handleGoogleCallback(Request $request)
     {

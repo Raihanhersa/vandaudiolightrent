@@ -15,7 +15,7 @@
       </div>
     @endif
 
-    <form action="{{ route('admin.portofolio.store') }}" method="POST">
+    <form action="{{ route('admin.portofolio.store') }}" method="POST" enctype="multipart/form-data">
       @csrf
 
       <div class="mb-6">
@@ -74,12 +74,43 @@
 
       <div class="mb-6">
         <label class="form-label" for="deskripsi">Deskripsi</label>
-        <textarea id="deskripsi" name="deskripsi" rows="3"
-                  class="form-control">{{ old('deskripsi') }}</textarea>
+        <textarea id="deskripsi" name="deskripsi" rows="3" class="form-control">{{ old('deskripsi') }}</textarea>
+      </div>
+
+      {{-- MULTIPLE UPLOAD --}}
+      <div class="mb-6">
+        <label class="form-label" for="foto">Foto acara (boleh lebih dari satu, maksimal 6)</label>
+        <input type="file" id="foto" name="foto[]" multiple accept="image/*"
+               class="form-control @error('foto') is-invalid @enderror">
+
+        @error('foto')
+          <div class="text-danger small mt-1">{{ $message }}</div>
+        @enderror
+        @foreach ($errors->get('foto.*') as $pesanFoto)
+          @foreach ($pesanFoto as $p)
+            <div class="text-danger small mt-1">{{ $p }}</div>
+          @endforeach
+        @endforeach
+
+        <small class="text-body-secondary">JPG, PNG, atau WEBP, maksimal 2 MB per foto.</small>
+        <div id="preview" class="d-flex flex-wrap gap-2 mt-2"></div>
       </div>
 
       <button type="submit" class="btn btn-primary">Simpan</button>
     </form>
   </div>
 </div>
+
+<script>
+  document.getElementById('foto').addEventListener('change', function () {
+    var box = document.getElementById('preview');
+    box.innerHTML = '';
+    Array.from(this.files).forEach(function (f) {
+      var img = document.createElement('img');
+      img.src = URL.createObjectURL(f);
+      img.style.cssText = 'width:90px;height:68px;object-fit:cover;border-radius:6px';
+      box.appendChild(img);
+    });
+  });
+</script>
 @endsection

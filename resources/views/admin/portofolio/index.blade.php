@@ -23,6 +23,7 @@
       <thead>
         <tr>
           <th>No</th>
+          <th>Foto</th>
           <th>Judul acara</th>
           <th>Jenis acara</th>
           <th>Layanan dipakai</th>
@@ -35,6 +36,15 @@
         @forelse ($dataPortofolio as $item)
           <tr>
             <td>{{ $loop->iteration }}</td>
+            <td>
+              @if ($item->fotos->count())
+                <img src="{{ $item->cover_url }}" alt="" class="rounded"
+                     style="width:56px;height:42px;object-fit:cover">
+                <span class="badge bg-label-secondary">{{ $item->fotos->count() }}</span>
+              @else
+                <span class="text-body-secondary">-</span>
+              @endif
+            </td>
             <td>{{ $item->judul_acara }}</td>
             <td><span class="badge bg-label-primary">{{ $item->jenisAcara->nama_jenis ?? '-' }}</span></td>
             <td>{{ $item->layanan->nama_layanan ?? '-' }}</td>
@@ -58,7 +68,7 @@
           </tr>
         @empty
           <tr>
-            <td colspan="7" class="text-center text-body-secondary py-4">Belum ada data portofolio.</td>
+            <td colspan="8" class="text-center text-body-secondary py-4">Belum ada data portofolio.</td>
           </tr>
         @endforelse
       </tbody>

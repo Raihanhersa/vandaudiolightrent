@@ -15,7 +15,8 @@
       </div>
     @endif
 
-    <form action="{{ route('admin.portofolio.update', $dataPortofolio->portofolio_id) }}" method="POST">
+    <form action="{{ route('admin.portofolio.update', $dataPortofolio->portofolio_id) }}"
+          method="POST" enctype="multipart/form-data">
       @csrf
       @method('PUT')
 
@@ -79,8 +80,60 @@
                   class="form-control">{{ old('deskripsi', $dataPortofolio->deskripsi) }}</textarea>
       </div>
 
+      {{-- FOTO YANG SUDAH ADA --}}
+      @if ($dataPortofolio->fotos->count())
+        <div class="mb-6">
+          <label class="form-label">Foto saat ini (centang untuk menghapus)</label>
+          <div class="d-flex flex-wrap gap-3">
+            @foreach ($dataPortofolio->fotos as $foto)
+              <div class="text-center">
+                <img src="{{ $foto->url }}" alt="" class="rounded d-block mb-1"
+                     style="width:110px;height:82px;object-fit:cover">
+                <div class="form-check d-inline-block">
+                  <input class="form-check-input" type="checkbox" name="hapus_foto[]"
+                         value="{{ $foto->foto_id }}" id="hapus{{ $foto->foto_id }}">
+                  <label class="form-check-label small" for="hapus{{ $foto->foto_id }}">Hapus</label>
+                </div>
+              </div>
+            @endforeach
+          </div>
+        </div>
+      @endif
+
+      {{-- TAMBAH FOTO BARU (MULTIPLE UPLOAD) --}}
+      <div class="mb-6">
+        <label class="form-label" for="foto">Tambah foto baru (total maksimal 6)</label>
+        <input type="file" id="foto" name="foto[]" multiple accept="image/*"
+               class="form-control @error('foto') is-invalid @enderror">
+
+        @error('foto')
+          <div class="text-danger small mt-1">{{ $message }}</div>
+        @enderror
+        @foreach ($errors->get('foto.*') as $pesanFoto)
+          @foreach ($pesanFoto as $p)
+            <div class="text-danger small mt-1">{{ $p }}</div>
+          @endforeach
+        @endforeach
+
+        <small class="text-body-secondary">JPG, PNG, atau WEBP, maksimal 2 MB per foto.</small>
+        <div id="preview" class="d-flex flex-wrap gap-2 mt-2"></div>
+      </div>
+
       <button type="submit" class="btn btn-info">Simpan Perubahan</button>
     </form>
   </div>
 </div>
+
+<script>
+  document.getElementById('foto').addEventListener('change', function () {
+    var box = document.getElementById('preview');
+    box.innerHTML = '';
+    Array.from(this.files).forEach(function (f) {
+      var img = document.createElement('img');
+      img.src = URL.createObjectURL(f);
+      img.style.cssText = 'width:90px;height:68px;object-fit:cover;border-radius:6px';
+      box.appendChild(img);
+    });
+  });
+</script>
 @endsection

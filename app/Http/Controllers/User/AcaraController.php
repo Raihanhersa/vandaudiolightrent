@@ -14,7 +14,6 @@ class AcaraController extends Controller
         $cari = $request->cari;
         $jenisDipilih = $request->jenis;
 
-        // Query Builder: daftar jenis acara beserta jumlah acaranya (leftJoin)
         $data['dataJenis'] = DB::table('jenis_acara')
             ->leftJoin('portofolio', 'portofolio.jenis_acara_id', '=', 'jenis_acara.jenis_acara_id')
             ->select('jenis_acara.jenis_acara_id', 'jenis_acara.nama_jenis',
@@ -23,8 +22,7 @@ class AcaraController extends Controller
             ->orderBy('jenis_acara.nama_jenis')
             ->get();
 
-        // Eloquent: daftar acara lengkap dengan relasinya
-        $data['dataAcara'] = Portofolio::with(['jenisAcara', 'layanan'])
+        $data['dataAcara'] = Portofolio::with(['jenisAcara', 'layanan', 'fotos'])
             ->when($jenisDipilih, function ($query) use ($jenisDipilih) {
                 $query->where('jenis_acara_id', $jenisDipilih);
             })
@@ -42,5 +40,12 @@ class AcaraController extends Controller
         $data['jenisDipilih'] = $jenisDipilih;
 
         return view('user.acara', $data);
+    }
+
+    public function show(string $id)
+    {
+        $data['acara'] = Portofolio::with(['jenisAcara', 'layanan', 'fotos'])->findOrFail($id);
+
+        return view('user.acara-detail', $data);
     }
 }

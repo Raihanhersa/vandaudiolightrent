@@ -22,4 +22,17 @@ class Portofolio extends Model
     {
         return $this->belongsTo(Layanan::class, 'layanan_id', 'layanan_id');
     }
+
+    public function fotos()
+    {
+        return $this->hasMany(PortofolioFoto::class, 'portofolio_id', 'portofolio_id');
+    }
+
+    // Foto pertama dipakai sebagai sampul kartu
+    public function getCoverUrlAttribute(): ?string
+    {
+        $foto = $this->fotos->first();
+
+        return $foto ? $foto->url : null;
+    }
 }

@@ -6,19 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Models\JenisAcara;
 use App\Models\Layanan;
 use App\Models\Portofolio;
+use App\Models\PortofolioFoto;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PortofolioController extends Controller
 {
-     /**
-     * Display a listing of the resource.
-     */
+    private const MAKS_FOTO = 6;
 
     public function index(Request $request)
     {
         $cari = $request->cari;
 
-        $data['dataPortofolio'] = Portofolio::with(['jenisAcara', 'layanan'])
+        $data['dataPortofolio'] = Portofolio::with(['jenisAcara', 'layanan', 'fotos'])
             ->when($cari, function ($query) use ($cari) {
                 $query->where(function ($q) use ($cari) {
                     $q->where('judul_acara', 'like', "%{$cari}%")
@@ -45,22 +45,28 @@ class PortofolioController extends Controller
     {
         $request->validate($this->aturan(), $this->pesan());
 
-        $data['judul_acara']    = $request->judul_acara;
-        $data['lokasi']         = $request->lokasi;
-        $data['tanggal_acara']  = $request->tanggal_acara;
-        $data['deskripsi']      = $request->deskripsi;
-        $data['jenis_acara_id'] = $request->jenis_acara_id;
-        $data['layanan_id']     = $request->layanan_id;
+        $portofolio = Portofolio::create([
+            'judul_acara'    => $request->judul_acara,
+            'lokasi'         => $request->lokasi,
+            'tanggal_acara'  => $request->tanggal_acara,
+            'deskripsi'      => $request->deskripsi,
+            'jenis_acara_id' => $request->jenis_acara_id,
+            'layanan_id'     => $request->layanan_id,
+        ]);
 
-        Portofolio::create($data);
+        $jumlah = $this->simpanFoto($request, $portofolio);
 
-        return redirect()->route('admin.portofolio.index')
-            ->with('success', 'Penambahan Data Berhasil!');
+        $pesan = 'Penambahan Data Berhasil!';
+        if ($jumlah > 0) {
+            $pesan .= " {$jumlah} foto berhasil diunggah.";
+        }
+
+        return redirect()->route('admin.portofolio.index')->with('success', $pesan);
     }
 
     public function edit(string $id)
     {
-        $data['dataPortofolio'] = Portofolio::findOrFail($id);
+        $data['dataPortofolio'] = Portofolio::with('fotos')->findOrFail($id);
         $data['dataJenis']      = JenisAcara::orderBy('nama_jenis')->get();
         $data['dataLayanan']    = Layanan::orderBy('nama_layanan')->get();
 
@@ -71,7 +77,22 @@ class PortofolioController extends Controller
     {
         $request->validate($this->aturan(), $this->pesan());
 
-        $portofolio = Portofolio::findOrFail($id);
+        $portofolio = Portofolio::with('fotos')->findOrFail($id);
+
+        // Foto lama yang dicentang untuk dihapus
+        $hapus = $portofolio->fotos->whereIn('foto_id', $request->input('hapus_foto', []));
+
+        // Total foto setelah perubahan tidak boleh lebih dari batas
+        $sisa = $portofolio->fotos->count() - $hapus->count();
+        $baru = count($request->file('foto', []));
+
+        if ($sisa + $baru > self::MAKS_FOTO) {
+            return back()
+                ->withErrors(['foto' => 'Total foto maksimal ' . self::MAKS_FOTO
+                    . '. Saat ini tersisa ' . $sisa . ' foto.'])
+                ->withInput();
+        }
+
         $portofolio->judul_acara    = $request->judul_acara;
         $portofolio->lokasi         = $request->lokasi;
         $portofolio->tanggal_acara  = $request->tanggal_acara;
@@ -80,16 +101,57 @@ class PortofolioController extends Controller
         $portofolio->layanan_id     = $request->layanan_id;
         $portofolio->save();
 
-        return redirect()->route('admin.portofolio.index')
-            ->with('success', 'Perubahan Data Berhasil!');
+        foreach ($hapus as $foto) {
+            Storage::disk('public')->delete($foto->filename);
+            $foto->delete();
+        }
+
+        $jumlah = $this->simpanFoto($request, $portofolio);
+
+        $pesan = 'Perubahan Data Berhasil!';
+        if ($jumlah > 0) {
+            $pesan .= " {$jumlah} foto baru diunggah.";
+        }
+
+        return redirect()->route('admin.portofolio.index')->with('success', $pesan);
     }
 
     public function destroy(string $id)
     {
-        Portofolio::findOrFail($id)->delete();
+        $portofolio = Portofolio::with('fotos')->findOrFail($id);
+
+        // Hapus file fisik dulu; barisnya ikut terhapus lewat cascade
+        foreach ($portofolio->fotos as $foto) {
+            Storage::disk('public')->delete($foto->filename);
+        }
+
+        $portofolio->delete();
 
         return redirect()->route('admin.portofolio.index')
             ->with('success', 'Hapus Data Berhasil!');
+    }
+
+    // Menyimpan banyak file satu per satu (pola referensi: foreach + isValid)
+    private function simpanFoto(Request $request, Portofolio $portofolio): int
+    {
+        $jumlah = 0;
+
+        if ($request->hasFile('foto')) {
+            foreach ($request->file('foto') as $file) {
+                if ($file->isValid()) {
+                    $path = $file->store('portofolio', 'public');
+
+                    PortofolioFoto::create([
+                        'portofolio_id' => $portofolio->portofolio_id,
+                        'filename'      => $path,
+                    ]);
+
+                    $jumlah++;
+                }
+            }
+        }
+
+        return $jumlah;
     }
 
     private function aturan(): array
@@ -101,6 +163,8 @@ class PortofolioController extends Controller
             'jenis_acara_id' => 'required|exists:jenis_acara,jenis_acara_id',
             'layanan_id'     => 'required|exists:layanan,layanan_id',
             'deskripsi'      => 'nullable',
+            'foto'           => 'nullable|array|max:' . self::MAKS_FOTO,
+            'foto.*'         => 'image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 
@@ -117,6 +181,12 @@ class PortofolioController extends Controller
             'jenis_acara_id.exists'   => 'Jenis acara tidak valid.',
             'layanan_id.required'     => 'Layanan wajib dipilih.',
             'layanan_id.exists'       => 'Layanan tidak valid.',
+            'foto.array'              => 'Format unggahan foto tidak valid.',
+            'foto.max'                => 'Maksimal ' . self::MAKS_FOTO . ' foto sekali unggah.',
+            'foto.*.image'            => 'Setiap file harus berupa gambar.',
+            'foto.*.mimes'            => 'Format foto harus jpg, jpeg, png, atau webp.',
+            'foto.*.max'              => 'Ukuran tiap foto maksimal 2 MB.',
+            'foto.*.uploaded'         => 'Upload gagal. Ukuran file melebihi batas server.',
         ];
     }
 }
