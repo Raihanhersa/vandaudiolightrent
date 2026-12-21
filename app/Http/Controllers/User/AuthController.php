@@ -4,11 +4,14 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Notifications\ResetPasswordNotification;
 use App\Notifications\WelcomeUser;
 use GuzzleHttp\Client;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -60,7 +63,7 @@ class AuthController extends Controller
         return redirect()->route('login')->with('success', 'Anda telah logout.');
     }
 
-    // ---------- REGISTRASI ----------
+    // ---------- REGISTRASI (EMAIL 1: LINK RESET PASSWORD) ----------
     public function register()
     {
         if (Auth::check()) {
@@ -96,17 +99,18 @@ class AuthController extends Controller
         $pesan = 'Registrasi berhasil! Anda terdaftar sebagai Pelanggan. Silakan login.';
 
         try {
-            $user->notify(new WelcomeUser());
-            $pesan .= ' Email selamat datang sudah dikirim.';
+            $token = Password::createToken($user);
+            $user->notify(new ResetPasswordNotification($token, true));
+            $pesan .= ' Link untuk mengatur password sudah dikirim ke email Anda.';
         } catch (\Throwable $e) {
             report($e);
-            $pesan .= ' (Email selamat datang gagal dikirim.)';
+            $pesan .= ' (Email gagal dikirim.)';
         }
 
         return redirect()->route('login')->with('success', $pesan);
     }
 
-    // ---------- LUPA PASSWORD ----------
+    // ---------- LUPA PASSWORD: MINTA LINK ----------
     public function lupaPassword()
     {
         return view('user.lupa-password');
@@ -115,33 +119,88 @@ class AuthController extends Controller
     public function lupaPasswordProses(Request $request)
     {
         $request->validate([
-            'email'    => 'required|email|exists:users,email',
+            'email' => 'required|email',
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email'    => 'Format email tidak valid.',
+        ]);
+
+        try {
+            $status = Password::sendResetLink($request->only('email'));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()
+                ->withErrors(['email' => 'Email gagal dikirim. Periksa konfigurasi email.'])
+                ->onlyInput('email');
+        }
+
+        if ($status === Password::RESET_LINK_SENT) {
+            return back()->with('success', 'Link reset password sudah dikirim ke email Anda.');
+        }
+
+        $pesan = match ($status) {
+            Password::RESET_THROTTLED => 'Terlalu sering meminta link. Coba lagi dalam 1 menit.',
+            Password::INVALID_USER    => 'Email tidak terdaftar.',
+            default                   => 'Link reset gagal dikirim. Silakan coba lagi.',
+        };
+
+        return back()->withErrors(['email' => $pesan])->onlyInput('email');
+    }
+
+    // ---------- RESET PASSWORD: DARI LINK DI EMAIL ----------
+    public function resetPassword(Request $request, string $token)
+    {
+        return view('user.reset-password', [
+            'token' => $token,
+            'email' => $request->query('email'),
+        ]);
+    }
+
+    public function resetPasswordProses(Request $request)
+    {
+        $request->validate([
+            'token'    => 'required',
+            'email'    => 'required|email',
             'password' => 'required|min:6|confirmed',
         ], [
             'email.required'     => 'Email wajib diisi.',
             'email.email'        => 'Format email tidak valid.',
-            'email.exists'       => 'Email tidak terdaftar.',
             'password.required'  => 'Password baru wajib diisi.',
             'password.min'       => 'Password baru minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak sama.',
         ]);
 
-        $user = User::where('email', $request->email)->first();
-        $user->password = Hash::make($request->password);
-        $user->save();
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (User $user, string $password) {
+                $user->forceFill([
+                    'password'       => Hash::make($password),
+                    'remember_token' => Str::random(60),
+                ])->save();
 
-        return redirect()->route('login')
-            ->with('success', 'Password berhasil direset. Silakan login dengan password baru.');
+                event(new PasswordReset($user));
+            }
+        );
+
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect()->route('login')
+                ->with('success', 'Password berhasil diatur. Silakan login dengan password baru.');
+        }
+
+        return back()
+            ->withErrors(['email' => 'Link tidak valid atau sudah kedaluwarsa. Silakan minta link baru.'])
+            ->onlyInput('email');
     }
 
     // ---------- LOGIN DENGAN GOOGLE ----------
     public function redirectToGoogle()
-{
-    return Socialite::driver('google')
-        ->with(['prompt' => 'select_account'])
-        ->stateless()
-        ->redirect();
-}
+    {
+        return Socialite::driver('google')
+            ->with(['prompt' => 'select_account'])
+            ->stateless()
+            ->redirect();
+    }
 
     public function handleGoogleCallback(Request $request)
     {

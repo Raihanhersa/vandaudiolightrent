@@ -25,7 +25,7 @@ Route::get('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/register', [AuthController::class, 'registerProses'])->name('register.proses');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// ---------- Lupa password dan reset password ----------
+// ---------- Lupa password dan reset password (token) ----------
 Route::get('/lupa-password', [AuthController::class, 'lupaPassword'])->name('lupa-password');
 Route::post('/lupa-password', [AuthController::class, 'lupaPasswordProses'])->name('lupa-password.proses');
 Route::get('/reset-password/{token}', [AuthController::class, 'resetPassword'])->name('password.reset');
@@ -35,7 +35,7 @@ Route::post('/reset-password', [AuthController::class, 'resetPasswordProses'])->
 Route::get('/auth/redirect-google', [AuthController::class, 'redirectToGoogle'])->name('redirect.google');
 Route::get('/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
 
-// ---------- Profil (single upload): admin dan pelanggan ----------
+// ---------- Profil (upload foto): admin dan pelanggan ----------
 Route::middleware('auth')->group(function () {
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');

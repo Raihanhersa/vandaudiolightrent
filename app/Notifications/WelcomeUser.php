@@ -21,7 +21,6 @@ class WelcomeUser extends Notification
             ->subject('Selamat Datang, ' . $notifiable->name . '!')
             ->greeting('Halo, ' . $notifiable->name . '!')
             ->line('Akun Anda berhasil dibuat pada sistem Vand Audio Light Rent.')
-            ->line('Berikut informasi akun Anda:')
             ->line('Nama: ' . $notifiable->name)
             ->line('Email: ' . $notifiable->email)
             ->line('Role: ' . ucfirst($notifiable->role))
