@@ -58,6 +58,13 @@
             <div class="text-truncate">Portofolio acara</div>
         </a>
     </li>
+
+    <li class="menu-item {{ request()->routeIs('admin.pemesanan.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.pemesanan.index') }}" class="menu-link">
+            <i class="menu-icon tf-icons bx bx-receipt"></i>
+            <div class="text-truncate">Kelola pemesanan</div>
+        </a>
+    </li>
   </ul>
 </aside>
 <!-- / Menu -->

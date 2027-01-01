@@ -33,6 +33,9 @@
                 @endguest
 
                 @auth
+    <li class="nav-item {{ request()->routeIs('pemesanan.*') ? 'active' : '' }}">
+        <a class="nav-link" href="{{ route('pemesanan.index') }}">Pesanan Saya</a>
+    </li>
     @if (Auth::user()->role === 'admin')
         <li class="nav-item">
             <a class="nav-link" href="{{ route('admin.dashboard') }}">Panel Admin</a>

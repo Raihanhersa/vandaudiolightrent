@@ -120,7 +120,7 @@ class PortofolioController extends Controller
     {
         $portofolio = Portofolio::with('fotos')->findOrFail($id);
 
-        // Hapus file fisik dulu; barisnya ikut terhapus lewat cascade
+
         foreach ($portofolio->fotos as $foto) {
             Storage::disk('public')->delete($foto->filename);
         }
@@ -131,7 +131,7 @@ class PortofolioController extends Controller
             ->with('success', 'Hapus Data Berhasil!');
     }
 
-    // Menyimpan banyak file satu per satu (pola referensi: foreach + isValid)
+
     private function simpanFoto(Request $request, Portofolio $portofolio): int
     {
         $jumlah = 0;

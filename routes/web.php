@@ -4,11 +4,13 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\JenisAcaraController;
 use App\Http\Controllers\Admin\LayananController;
 use App\Http\Controllers\Admin\OperatorController;
+use App\Http\Controllers\Admin\PemesananController as AdminPemesananController;
 use App\Http\Controllers\Admin\PortofolioController;
 use App\Http\Controllers\Admin\RekeningController;
 use App\Http\Controllers\User\AcaraController;
 use App\Http\Controllers\User\AuthController;
 use App\Http\Controllers\User\BerandaController;
+use App\Http\Controllers\User\PemesananController as UserPemesananController;
 use App\Http\Controllers\User\ProfilController;
 use App\Http\Middleware\CheckRole;
 use Illuminate\Support\Facades\Route;
@@ -35,11 +37,16 @@ Route::post('/reset-password', [AuthController::class, 'resetPasswordProses'])->
 Route::get('/auth/redirect-google', [AuthController::class, 'redirectToGoogle'])->name('redirect.google');
 Route::get('/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
 
-// ---------- Profil (upload foto): admin dan pelanggan ----------
+// ---------- Profil & pemesanan: admin dan pelanggan ----------
 Route::middleware('auth')->group(function () {
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::delete('/profil/foto', [ProfilController::class, 'destroy'])->name('profil.destroy');
+
+    Route::get('/pemesanan', [UserPemesananController::class, 'index'])->name('pemesanan.index');
+    Route::post('/pemesanan', [UserPemesananController::class, 'store'])->name('pemesanan.store');
+    Route::get('/pemesanan/{id}', [UserPemesananController::class, 'show'])->name('pemesanan.show');
+    Route::patch('/pemesanan/{id}/batal', [UserPemesananController::class, 'batal'])->name('pemesanan.batal');
 });
 
 // ---------- Admin: wajib login dan role admin ----------
@@ -53,8 +60,11 @@ Route::middleware(['auth', CheckRole::class . ':admin'])->group(function () {
         Route::resource('rekening', RekeningController::class)->except('show');
         Route::resource('jenis-acara', JenisAcaraController::class)->except('show');
         Route::resource('portofolio', PortofolioController::class)->except('show');
+
+        Route::get('pemesanan', [AdminPemesananController::class, 'index'])->name('pemesanan.index');
+        Route::get('pemesanan/{id}', [AdminPemesananController::class, 'show'])->name('pemesanan.show');
+        Route::patch('pemesanan/{id}/status', [AdminPemesananController::class, 'updateStatus'])->name('pemesanan.status');
+        Route::delete('pemesanan/{id}', [AdminPemesananController::class, 'destroy'])->name('pemesanan.destroy');
     });
-
-
 
 });

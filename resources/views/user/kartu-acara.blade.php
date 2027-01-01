@@ -1,37 +1,82 @@
-<div class="col-md-6 col-lg-4 mb-4">
-  <div class="card h-100 shadow-sm border-0">
+@php
+  $colClass = $colClass ?? 'col-md-6 col-lg-4 mb-4';
+  $useModal = $useModal ?? false;
+  $hargaMulai = $item->layanan->harga_per_hari ?? 0;
+@endphp
 
-    @if ($item->fotos->count())
-      <img src="{{ $item->cover_url }}" class="card-img-top" alt="{{ $item->judul_acara }}"
-           style="height:200px;object-fit:cover">
-    @else
-      <div class="bg-light d-flex align-items-center justify-content-center text-muted"
-           style="height:200px">Belum ada foto</div>
-    @endif
-
-    <div class="card-body">
-      <span class="badge bg-dark mb-2">{{ $item->jenisAcara->nama_jenis ?? '-' }}</span>
-      @if ($item->fotos->count() > 1)
-        <span class="badge bg-secondary mb-2">{{ $item->fotos->count() }} foto</span>
+<div class="{{ $colClass }}">
+  <article class="vr-event-card">
+    <div class="vr-cover-wrap">
+      @if ($item->fotos->count())
+        <img src="{{ $item->cover_url }}" class="vr-cover-img" alt="{{ $item->judul_acara }}">
+      @else
+        <div class="vr-cover-empty">
+          <i class="fa fa-image fa-2x mb-1"></i>
+          <span>Belum ada foto</span>
+        </div>
       @endif
-
-      <h5 class="card-title text-black">{{ $item->judul_acara }}</h5>
-
-      <p class="mb-1">
-        <small>{{ $item->lokasi }} &middot; {{ date('d M Y', strtotime($item->tanggal_acara)) }}</small>
-      </p>
-
-      <p class="mb-3">
-        <span class="badge bg-warning text-dark">
-          Layanan: {{ $item->layanan->nama_layanan ?? '-' }}
-        </span>
-      </p>
-
-      <p class="card-text mb-3">{{ \Illuminate\Support\Str::limit($item->deskripsi, 90) }}</p>
-
-      <a href="{{ route('acara.show', $item->portofolio_id) }}" class="btn btn-secondary btn-sm">
-        Lihat foto
-      </a>
+      <span class="vr-strip" aria-hidden="true"></span>
     </div>
-  </div>
+
+    <div class="vr-event-body">
+      <div class="d-flex justify-content-between align-items-center gap-2">
+        <span class="vr-badge-cat">{{ $item->jenisAcara->nama_jenis ?? 'Acara' }}</span>
+        @if ($item->fotos->count())
+          <span class="vr-badge-meta">
+            <i class="fa fa-camera me-1"></i>{{ $item->fotos->count() }} foto
+          </span>
+        @endif
+      </div>
+
+      <h3 class="vr-event-title">{{ $item->judul_acara }}</h3>
+      <p class="vr-event-sub mb-2">{{ $item->layanan->nama_layanan ?? 'Paket Audio & Lighting' }}</p>
+
+      <div class="vr-event-meta">
+        <div class="vr-meta-row">
+          <i class="fa fa-calendar-alt vr-meta-icon"></i>
+          <div>
+            <span class="vr-meta-label">Tanggal Acara</span>
+            <span class="vr-meta-value">{{ date('d M Y', strtotime($item->tanggal_acara)) }}</span>
+          </div>
+        </div>
+
+        <div class="vr-meta-row">
+          <i class="fa fa-map-marker-alt vr-meta-icon"></i>
+          <div>
+            <span class="vr-meta-label">Lokasi</span>
+            <span class="vr-meta-value">{{ $item->lokasi }}</span>
+          </div>
+        </div>
+
+        <div class="vr-meta-grid">
+          <div>
+            <span class="vr-meta-label">Kategori</span>
+            <span class="vr-meta-value">{{ $item->layanan->kategori ?? '-' }}</span>
+          </div>
+          <div>
+            <span class="vr-meta-label">Stok Paket</span>
+            <span class="vr-meta-value">{{ isset($item->layanan->stok) ? $item->layanan->stok . ' unit' : '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="vr-price-row">
+        <span class="vr-price-label">Mulai dari /hari</span>
+        <span class="vr-price-value">Rp{{ number_format($hargaMulai, 0, ',', '.') }}</span>
+      </div>
+
+      @if ($useModal)
+        <button type="button" class="vr-event-cta"
+                data-bs-toggle="modal" data-bs-target="#modalAcara-{{ $item->portofolio_id }}">
+          <span>Pesan / Detail</span>
+          <i class="fa fa-arrow-right"></i>
+        </button>
+      @else
+        <a href="{{ route('acara.show', $item->portofolio_id) }}" class="vr-event-cta">
+          <span>Pesan / Detail</span>
+          <i class="fa fa-arrow-right"></i>
+        </a>
+      @endif
+    </div>
+  </article>
 </div>

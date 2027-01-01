@@ -2,46 +2,73 @@
 @section('title', $acara->judul_acara)
 
 @section('content')
-<div class="hero">
+<div class="vr-page-hero">
   <div class="container">
-    <div class="row justify-content-between">
-      <div class="col-lg-8">
-        <div class="intro-excerpt">
-          <h1>{{ $acara->judul_acara }}</h1>
-        </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="vr-badge-cat mb-2">{{ $acara->jenisAcara->nama_jenis ?? 'Acara' }}</span>
+        <h1>{{ $acara->judul_acara }}</h1>
+        <p>{{ $acara->lokasi }} &middot; {{ date('d M Y', strtotime($acara->tanggal_acara)) }}</p>
       </div>
+      <a href="{{ route('acara') }}" class="btn btn-white-outline">
+        <i class="fa fa-arrow-left me-1"></i> Kembali ke daftar acara
+      </a>
     </div>
   </div>
 </div>
 
-<div class="untree_co-section">
+<div class="untree_co-section pt-5">
   <div class="container">
 
-    <div class="mb-4">
-      <span class="badge bg-dark">{{ $acara->jenisAcara->nama_jenis ?? '-' }}</span>
-      <span class="badge bg-warning text-dark">Layanan: {{ $acara->layanan->nama_layanan ?? '-' }}</span>
-      <p class="mt-2 mb-1">{{ $acara->lokasi }} &middot; {{ date('d M Y', strtotime($acara->tanggal_acara)) }}</p>
-      <p>{{ $acara->deskripsi }}</p>
+    @if ($errors->any())
+      <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+        <strong>Gagal membuat pemesanan:</strong>
+        <ul class="mb-0 mt-1">
+          @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+          @endforeach
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    @endif
+
+    @include('user.partials.split-booking-panel', [
+      'acara' => $acara,
+      'dataLayanan' => $dataLayanan,
+      'dataRekening' => $dataRekening,
+      'isModal' => false,
+    ])
+
+    {{-- Galeri Dokumentasi --}}
+    <div class="mt-5">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h4 fw-bold mb-0" style="color:#14212f">
+          Galeri Foto Acara ({{ $acara->fotos->count() }})
+        </h2>
+      </div>
+
+      <div class="row">
+        @forelse ($acara->fotos as $foto)
+          <div class="col-6 col-md-4 mb-4">
+            <a href="{{ $foto->url }}" target="_blank" class="d-block rounded overflow-hidden shadow-sm border">
+              <img src="{{ $foto->url }}" alt="{{ $acara->judul_acara }}"
+                   style="width:100%;height:220px;object-fit:cover;display:block">
+            </a>
+          </div>
+        @empty
+          <div class="col-12">
+            <div class="alert alert-light border text-muted mb-0">
+              Belum ada foto untuk acara ini.
+            </div>
+          </div>
+        @endforelse
+      </div>
     </div>
 
-    <h2 class="h4 text-black mb-3">Galeri foto ({{ $acara->fotos->count() }})</h2>
-
-    <div class="row">
-      @forelse ($acara->fotos as $foto)
-        <div class="col-6 col-md-4 mb-4">
-          <a href="{{ $foto->url }}" target="_blank">
-            <img src="{{ $foto->url }}" alt="{{ $acara->judul_acara }}" class="img-fluid rounded shadow-sm"
-                 style="width:100%;height:220px;object-fit:cover">
-          </a>
-        </div>
-      @empty
-        <div class="col-12">
-          <p class="text-muted">Belum ada foto untuk acara ini.</p>
-        </div>
-      @endforelse
-    </div>
-
-    <a href="{{ route('acara') }}" class="btn btn-secondary mt-3">Kembali ke daftar acara</a>
   </div>
 </div>
 @endsection
+
+@push('scripts')
+  <script src="{{ asset('assets-user/js/vand-acara.js') }}"></script>
+@endpush
