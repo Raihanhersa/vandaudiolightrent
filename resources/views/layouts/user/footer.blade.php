@@ -30,10 +30,12 @@
 
 				<div class="row g-5 mb-5">
 					<div class="col-lg-4">
-						<div class="mb-4 footer-logo-wrap"><a href="/" class="footer-logo d-flex align-items-center">
-                        <img src="{{ asset('assets-user/images/vand.png') }}" alt="Vand Audio Light Rent" style="height:60px">
-                        <strong class="ms-2" style="font-size:24px">VandRent.</strong>
-                        </a>
+						<div class="mb-4 footer-logo-wrap">
+							<a href="{{ route('beranda') }}" class="footer-logo d-flex align-items-center">
+								<img src="{{ asset('assets-user/images/vand.png') }}" alt="Vand Audio Light Rent" style="height:60px">
+								<strong class="ms-2" style="font-size:24px">VandRent.</strong>
+							</a>
+						</div>
 						<p class="mb-4">Donec facilisis quam ut purus rutrum lobortis. Donec vitae odio quis nisl dapibus malesuada. Nullam ac aliquet velit. Aliquam vulputate velit imperdiet dolor tempor tristique. Pellentesque habitant</p>
 
 						<ul class="list-unstyled custom-social">
@@ -87,7 +89,7 @@
 				<div class="border-top copyright">
 					<div class="row pt-4">
 						<div class="col-lg-6">
-							<p class="mb-2 text-center text-lg-start">Copyright &copy;<script>document.write(new Date().getFullYear());</script>. All Rights Reserved. &mdash; Designed with love by <a href="https://untree.co">Untree.co</a> Distributed By <a hreff="https://themewagon.com">ThemeWagon</a>  <!-- License information: https://untree.co/license/ -->
+							<p class="mb-2 text-center text-lg-start">Copyright &copy;<script>document.write(new Date().getFullYear());</script>. All Rights Reserved. &mdash; Designed with love by <a href="https://untree.co">Untree.co</a> Distributed By <a href="https://themewagon.com">ThemeWagon</a>  <!-- License information: https://untree.co/license/ -->
             </p>
 						</div>
 

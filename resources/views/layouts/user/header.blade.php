@@ -3,7 +3,7 @@
     <div class="container">
 
         <a class="navbar-brand d-flex align-items-center" href="{{ route('beranda') }}">
-            <img src="{{ asset('assets-user/images/logo-vand.png') }}" alt="Vand Audio Light Rent" style="height:40px">
+            <img src="{{ asset('assets-user/images/vand.png') }}" alt="Vand Audio Light Rent" style="height:40px">
             <strong class="ms-2" style="font-size:26px">VandRent</strong>
         </a>
 

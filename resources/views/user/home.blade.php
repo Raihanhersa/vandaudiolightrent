@@ -9,18 +9,16 @@
 					<div class="row justify-content-between">
 						<div class="col-lg-5">
 							<div class="intro-excerpt">
-								<h1>Sewa Sound, Videotron, dan <span clsas="d-block">Lighting untuk acara Anda</span></h1>
+								<h1>Sewa Sound, Videotron, dan <span class="d-block">Lighting untuk acara Anda</span></h1>
 								<p class="mb-4">Pesan Online, Bayar, dan Pantau dalam satu tempat.</p>
 								<p><a href="" class="btn btn-secondary me-2">Lihat Layanan</a><a href="#" class="btn btn-white-outline">Pesan Sekarang</a></p>
 							</div>
 						</div>
 						<div class="col-lg-7">
-							<div class="col-lg-7">
-                        <div class="hero-img-wrap">
-                            <img src="{{ asset('assets-user/images/alat.png') }}"
-                                class="img-fluid shadow-alat">
-                             </div>
-                            </div>
+							<div class="hero-img-wrap">
+								<img src="{{ asset('assets-user/images/alat.png') }}"
+									class="img-fluid shadow-alat">
+							</div>
 						</div>
 					</div>
 				</div>
@@ -171,7 +169,7 @@
 							<li>Donec vitae odio quis nisl dapibus malesuada</li>
 							<li>Donec vitae odio quis nisl dapibus malesuada</li>
 						</ul>
-						<p><a herf="#" class="btn">Explore</a></p>
+						<p><a href="#" class="btn">Explore</a></p>
 					</div>
 				</div>
 			</div>
